@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Token - Tap O'yini</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .balance {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .profit {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* TAP SECTION */
+        .game-area {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .coin {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            border-radius: 50%;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            user-select: none;
+        }
+
+        .coin:active {
+            transform: scale(0.95);
+        }
+
+        .coin::before {
+            content: '⚡';
+            font-size: 80px;
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #667eea;
+            font-size: 32px;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .energy-bar {
+            margin-top: 30px;
+            padding: 15px;
+        }
+
+        .energy-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .energy-progress {
+            height: 20px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        /* BOOST SECTION */
+        .boost-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .boost-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .boost-item:hover {
+            transform: translateX(5px);
+        }
+
+        .boost-info {
+            flex: 1;
+        }
+
+        .boost-icon {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+
+        .boost-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .boost-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .boost-level {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .boost-cost {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .boost-cost.disabled {
+            background: #ccc;
+        }
+
+        /* MISSION SECTION */
+        .mission-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .mission-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mission-item.completed {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+        }
+
+        .mission-icon {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+
+        .mission-info {
+            flex: 1;
+        }
+
+        .mission-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .mission-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .mission-progress {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .mission-reward {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .mission-reward:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .mission-reward.claimed {
+            background: #4caf50;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ FLASH TOKEN ⚡</h1>
+            <div class="balance" id="coins">0</div>
+            <div class="profit">Soatiga: +<span id="profit-hour">0</span></div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('tap')">🎯 Tap</button>
+            <button class="nav-tab" onclick="switchTab('boost')">🚀 Boost</button>
+            <button class="nav-tab" onclick="switchTab('mission')">🎯 Missiyalar</button>
+        </div>
+
+        <!-- TAP TAB -->
+        <div class="tab-content active" id="tap-tab">
+            <div class="game-area">
+                <div class="coin" id="coin"></div>
+            </div>
+            <div class="energy-bar">
+                <div class="energy-label">
+                    <span>⚡ Energiya</span>
+                    <span><span id="energy">1000</span> / <span id="max-energy">1000</span></span>
+                </div>
+                <div class="energy-progress">
+                    <div class="energy-fill" id="energy-fill" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOST TAB -->
+        <div class="tab-content" id="boost-tab">
+            <div class="section-title">🚀 Kuchaytirish</div>
+            <div class="boost-list" id="boost-list"></div>
+        </div>
+
+        <!-- MISSION TAB -->
+        <div class="tab-content" id="mission-tab">
+            <div class="section-title">🎯 Missiyalar</div>
+            <div class="mission-list" id="mission-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let coins = 0;
+        let energy = 1000;
+        let maxEnergy = 1000;
+        let tapPower = 1;
+        let profitPerHour = 0;
+        let totalTaps = 0;
+
+        const boosts = [
+            { id: 'tap', name: 'Tap kuchi', icon: '👆', desc: 'Har bir tap uchun ko\'proq token', level: 1, cost: 100, increment: 1 },
+            { id: 'energy', name: 'Energiya limiti', icon: '🔋', desc: 'Maksimal energiyani oshirish', level: 1, cost: 200, increment: 500 },
+            { id: 'recharge', name: 'Tiklash tezligi', icon: '⚡', desc: 'Energiya tezroq tiklanadi', level: 1, cost: 300, increment: 2 },
+            { id: 'auto', name: 'Auto-tap', icon: '🤖', desc: 'Avtomatik taplash', level: 0, cost: 500, increment: 10 },
+            { id: 'multitap', name: 'Multi-tap', icon: '✨', desc: 'Bir bosishda ko\'p token', level: 1, cost: 400, increment: 2 },
+            { id: 'passive', name: 'Passiv daromad', icon: '💰', desc: 'Soatiga avtomatik token', level: 0, cost: 1000, increment: 100 }
+        ];
+
+        const missions = [
+            { id: 'tap10', name: 'Boshlang\'ich', icon: '🎯', desc: '10 marta tap qiling', target: 10, reward: 50, completed: false, claimed: false },
+            { id: 'tap100', name: 'Tajribali', icon: '🏆', desc: '100 marta tap qiling', target: 100, reward: 500, completed: false, claimed: false },
+            { id: 'tap1000', name: 'Professional', icon: '⭐', desc: '1000 marta tap qiling', target: 1000, reward: 5000, completed: false, claimed: false },
+            { id: 'earn5k', name: 'Boylik', icon: '💎', desc: '5000 token yig\'ing', target: 5000, reward: 1000, completed: false, claimed: false },
+            { id: 'earn50k', name: 'Millioner', icon: '👑', desc: '50000 token yig\'ing', target: 50000, reward: 10000, completed: false, claimed: false },
+            { id: 'boost1', name: 'Birinchi boost', icon: '🚀', desc: 'Biror boostni sotib oling', target: 1, reward: 200, completed: false, claimed: false }
+        ];
+
+        let boostPurchases = 0;
+        let rechargeSpeed = 5;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            if (tab === 'boost') renderBoosts();
+            if (tab === 'mission') renderMissions();
+        }
+
+        function updateDisplay() {
+            document.getElementById('coins').textContent = Math.floor(coins).toLocaleString();
+            document.getElementById('energy').textContent = Math.floor(energy);
+            document.getElementById('max-energy').textContent = maxEnergy;
+            document.getElementById('profit-hour').textContent = profitPerHour;
+            
+            const energyPercent = (energy / maxEnergy) * 100;
+            document.getElementById('energy-fill').style.width = energyPercent + '%';
+            
+            checkMissions();
+        }
+
+        function createClickEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = '+' + tapPower;
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            document.querySelector('.game-area').appendChild(effect);
+            
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        document.getElementById('coin').addEventListener('click', (e) => {
+            if (energy >= 1) {
+                coins += tapPower;
+                energy -= 1;
+                totalTaps++;
+                
+                const rect = document.getElementById('coin').getBoundingClientRect();
+                const x = e.clientX - rect.left - 20;
+                const y = e.clientY - rect.top;
+                createClickEffect(x, y);
+                
+                updateDisplay();
+            }
+        });
+
+        function renderBoosts() {
+            const list = document.getElementById('boost-list');
+            list.innerHTML = '';
+            
+            boosts.forEach(boost => {
+                const canAfford = coins >= boost.cost;
+                const item = document.createElement('div');
+                item.className = 'boost-item';
+                item.onclick = () => buyBoost(boost.id);
+                
+                item.innerHTML = `
+                    <div class="boost-icon">${boost.icon}</div>
+                    <div class="boost-info">
+                        <div class="boost-name">${boost.name}</div>
+                        <div class="boost-desc">${boost.desc}</div>
+                        <div class="boost-level">Daraja ${boost.level}</div>
+                    </div>
+                    <div class="boost-cost ${!canAfford ? 'disabled' : ''}">
+                        ${boost.cost.toLocaleString()}
+                    </div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function buyBoost(id) {
+            const boost = boosts.find(b => b.id === id);
+            if (coins >= boost.cost) {
+                coins -= boost.cost;
+                boost.level++;
+                boostPurchases++;
+                
+                if (id === 'tap') {
+                    tapPower += boost.increment;
+                } else if (id === 'energy') {
+                    maxEnergy += boost.increment;
+                } else if (id === 'recharge') {
+                    rechargeSpeed += boost.increment;
+                } else if (id === 'auto' || id === 'passive') {
+                    profitPerHour += boost.increment;
+                } else if (id === 'multitap') {
+                    tapPower += boost.increment;
+                }
+                
+                boost.cost = Math.floor(boost.cost * 1.5);
+                updateDisplay();
+                renderBoosts();
+            }
+        }
+
+        function renderMissions() {
+            const list = document.getElementById('mission-list');
+            list.innerHTML = '';
+            
+            missions.forEach(mission => {
+                let progress = 0;
+                if (mission.id.includes('tap')) {
+                    progress = totalTaps;
+                } else if (mission.id.includes('earn')) {
+                    progress = Math.floor(coins);
+                } else if (mission.id === 'boost1') {
+                    progress = boostPurchases;
+                }
+                
+                const completed = progress >= mission.target;
+                const item = document.createElement('div');
+                item.className = 'mission-item' + (completed ? ' completed' : '');
+                
+                item.innerHTML = `
+                    <div class="mission-icon">${mission.icon}</div>
+                    <div class="mission-info">
+                        <div class="mission-name">${mission.name}</div>
+                        <div class="mission-desc">${mission.desc}</div>
+                        <div class="mission-progress">${Math.min(progress, mission.target)} / ${mission.target}</div>
+                    </div>
+                    <button class="mission-reward ${mission.claimed ? 'claimed' : ''}" 
+                            ${!completed || mission.claimed ? 'disabled' : ''}
+                            onclick="claimMission('${mission.id}')">
+                        ${mission.claimed ? '✓ Olindi' : '+' + mission.reward}
+                    </button>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function claimMission(id) {
+            const mission = missions.find(m => m.id === id);
+            if (mission && !mission.claimed) {
+                let progress = 0;
+                if (mission.id.includes('tap')) progress = totalTaps;
+                else if (mission.id.includes('earn')) progress = Math.floor(coins);
+                else if (mission.id === 'boost1') progress = boostPurchases;
+                
+                if (progress >= mission.target) {
+                    coins += mission.reward;
+                    mission.claimed = true;
+                    updateDisplay();
+                    renderMissions();
+                }
+            }
+        }
+
+        function checkMissions() {
+            missions.forEach(mission => {
+                if (!mission.completed) {
+                    let progress = 0;
+                    if (mission.id.includes('tap')) progress = totalTaps;
+                    else if (mission.id.includes('earn')) progress = Math.floor(coins);
+                    else if (mission.id === 'boost1') progress = boostPurchases;
+                    
+                    if (progress >= mission.target) {
+                        mission.completed = true;
+                    }
+                }
+            });
+        }
+
+        // Energiya tiklash
+        setInterval(() => {
+            if (energy < maxEnergy) {
+                energy = Math.min(energy + rechargeSpeed, maxEnergy);
+                updateDisplay();
+            }
+        }, 1000);
+
+        // Passiv daromad
+        setInterval(() => {
+            if (profitPerHour > 0) {
+                coins += profitPerHour / 3600;
+                updateDisplay();
+            }
+        }, 1000);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
